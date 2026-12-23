@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Сапёр — Векторная игра</title>
+<title>Сапёр</title>
 <style>
   :root {
     --bg: #1e2024;
@@ -269,776 +269,71 @@
     --n8: #c9d1d9;
   }
 
-  * {
-    box-sizing: border-box;
-    margin: 0;
-    padding: 0;
-    -webkit-tap-highlight-color: transparent;
-    user-select: none;
-  }
 
-  body {
-    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    background-color: var(--bg);
-    color: var(--text);
-    min-height: 100dvh;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    padding: 14px;
-    transition: background-color 0.35s ease, color 0.35s ease;
-    overflow-x: hidden;
-  }
-
-  .app {
-    width: 100%;
-    max-width: 720px;
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 20px;
-    padding: 18px;
-    box-shadow: 0 14px 36px var(--shadow);
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
-    transition: background-color 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease;
-  }
-
-  .top-bar {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-  }
-
-  .title-group {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-  }
-
-  .title-group h1 {
-    font-size: 1.25rem;
-    font-weight: 700;
-    letter-spacing: 0.02em;
-  }
-
-  .themes {
-    display: flex;
-    align-items: center;
-    gap: 7px;
-    background: var(--surface-2);
-    padding: 5px 8px;
-    border-radius: 999px;
-    border: 1px solid var(--border);
-    transition: background-color 0.35s ease, border-color 0.35s ease;
-  }
-
-  .theme-btn {
-    width: 20px;
-    height: 20px;
-    border-radius: 50%;
-    border: 2px solid transparent;
-    cursor: pointer;
-    transition: transform 0.2s ease, border-color 0.2s ease;
-  }
-
-  .theme-btn:hover {
-    transform: scale(1.15);
-  }
-
-  .theme-btn.active {
-    border-color: var(--text);
-    transform: scale(1.15);
-  }
-
-  .controls {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-  }
-
-  .difficulties {
-    display: flex;
-    gap: 6px;
-    background: var(--surface-2);
-    padding: 4px;
-    border-radius: 12px;
-    border: 1px solid var(--border);
-  }
-
-  .diff-btn {
-    background: transparent;
-    border: none;
-    color: var(--text-muted);
-    padding: 6px 12px;
-    border-radius: 8px;
-    font-size: 0.85rem;
-    font-weight: 600;
-    cursor: pointer;
-    transition: all 0.25s ease;
-  }
-
-  .diff-btn.active {
-    background: var(--accent);
-    color: #fff;
-  }
-
-  .stats-bar {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-  }
-
-  .stat-pill {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    background: var(--surface-2);
-    border: 1px solid var(--border);
-    padding: 6px 12px;
-    border-radius: 12px;
-    font-weight: 700;
-    font-size: 0.95rem;
-    font-variant-numeric: tabular-nums;
-    transition: background-color 0.35s ease, border-color 0.35s ease;
-  }
-
-  .reset-btn {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 38px;
-    height: 38px;
-    border-radius: 12px;
-    border: 1px solid var(--border);
-    background: var(--surface-2);
-    color: var(--text);
-    cursor: pointer;
-    transition: transform 0.2s ease, background-color 0.25s ease;
-  }
-
-  .reset-btn:hover {
-    background: var(--tile-hover);
-  }
-
-  .reset-btn:active {
-    transform: scale(0.92);
-  }
-
-  .mobile-mode-bar {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    background: var(--surface-2);
-    padding: 8px 12px;
-    border-radius: 12px;
-    border: 1px solid var(--border);
-    font-size: 0.85rem;
-    color: var(--text-muted);
-  }
-
-  .mode-toggle {
-    display: flex;
-    gap: 6px;
-  }
-
-  .mode-btn {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    padding: 6px 12px;
-    border-radius: 8px;
-    border: 1px solid var(--border);
-    background: var(--surface);
-    color: var(--text);
-    font-size: 0.85rem;
-    font-weight: 600;
-    cursor: pointer;
-    transition: all 0.2s ease;
-  }
-
-  .mode-btn.active {
-    background: var(--accent);
-    border-color: var(--accent);
-    color: #fff;
-  }
-
-  .board-wrapper {
-    width: 100%;
-    overflow: auto;
-    display: flex;
-    justify-content: flex-start;
-    align-items: center;
-    padding: 6px;
-    border-radius: 14px;
-    background: var(--bg);
-    border: 1px solid var(--border);
-    transition: background-color 0.35s ease, border-color 0.35s ease;
-  }
-
-  .board {
-    margin: 0 auto;
-    flex-shrink: 0;
-    display: grid;
-    gap: 4px;
-    padding: 4px;
-    touch-action: manipulation;
-  }
-
-  .cell {
-    width: var(--cell-size, 34px);
-    height: var(--cell-size, 34px);
-    border-radius: 8px;
-    background: var(--tile-closed);
-    border: 1px solid var(--border);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-weight: 800;
-    font-size: calc(var(--cell-size, 34px) * 0.52);
-    cursor: pointer;
-    position: relative;
-    contain: strict;
-  }
-
-  @media (hover: hover) {
-    .cell.closed:hover {
-      background: var(--tile-hover);
-      transform: translateY(-1px);
-    }
-  }
-
-  .cell.closed:active {
-    transform: scale(0.9);
-  }
-
-  .cell.open {
-    background: var(--tile-open);
-    border-color: transparent;
-    cursor: default;
-  }
-
-  .cell.pop {
-    animation: popOpen 0.2s ease-out;
-  }
-
-  .cell.mine-hit {
-    background: var(--mine);
-    color: #fff;
-    animation: shake 0.38s ease;
-  }
-
-  .cell.flagged svg {
-    animation: flagDrop 0.26s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
-  }
-
-  .cell.mine-reveal svg {
-    animation: minePop 0.3s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
-  }
-
-  @keyframes popOpen {
-    0% {
-      transform: scale(0.78);
-      opacity: 0.4;
-    }
-    70% {
-      transform: scale(1.04);
-    }
-    100% {
-      transform: scale(1);
-      opacity: 1;
-    }
-  }
-
-  @keyframes flagDrop {
-    0% {
-      transform: scale(0.3) translateY(-6px);
-      opacity: 0;
-    }
-    100% {
-      transform: scale(1) translateY(0);
-      opacity: 1;
-    }
-  }
-
-  @keyframes minePop {
-    0% {
-      transform: scale(0.2);
-      opacity: 0;
-    }
-    100% {
-      transform: scale(1);
-      opacity: 1;
-    }
-  }
-
-  @keyframes shake {
-    0%, 100% { transform: translateX(0); }
-    25% { transform: translateX(-4px); }
-    50% { transform: translateX(4px); }
-    75% { transform: translateX(-3px); }
-  }
-
-  .n1 { color: var(--n1); }
-  .n2 { color: var(--n2); }
-  .n3 { color: var(--n3); }
-  .n4 { color: var(--n4); }
-  .n5 { color: var(--n5); }
-  .n6 { color: var(--n6); }
-  .n7 { color: var(--n7); }
-  .n8 { color: var(--n8); }
-
-  .banner {
-    text-align: center;
-    font-weight: 700;
-    font-size: 0.95rem;
-    padding: 10px 14px;
-    border-radius: 12px;
-    background: var(--surface-2);
-    border: 1px solid var(--border);
-    opacity: 0;
-    transform: translateY(-4px);
-    pointer-events: none;
-    transition: opacity 0.3s ease, transform 0.3s ease;
-    display: none;
-  }
-
-  .banner.show {
-    display: block;
-    opacity: 1;
-    transform: translateY(0);
-    pointer-events: auto;
-  }
-
-  .banner.win {
-    border-color: var(--n2);
-    color: var(--n2);
-  }
-
-  .banner.lose {
-    border-color: var(--flag);
-    color: var(--flag);
-  }
-
-  @media (max-width: 520px) {
-    .app {
-      padding: 12px;
-      border-radius: 16px;
-    }
-    .hint-desktop {
-      display: none;
-    }
-  }
-  .shop-btn, .shop-item { font: inherit; font-weight: 700; color: var(--text); background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px; padding: 8px 12px; cursor: pointer; }
+  * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; overflow: hidden; }
+  body { display: flex; flex-direction: column; background: var(--bg); color: var(--text); font-family: system-ui, sans-serif; }
+  button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+  header { display: flex; justify-content: space-between; align-items: center; padding: 10px 14px; }
+  .icon { width: 48px; height: 48px; font-size: 30px; }
+  .stats { text-align: center; font-weight: 700; font-size: 1.25rem; }
+  .stats div { display: flex; align-items: center; justify-content: center; gap: 6px; }
+  .stats small { color: var(--text-muted); font-size: 1rem; }
+  #view { flex: 1; min-height: 0; margin: 0 8px; overflow: hidden; position: relative; touch-action: none; }
+  #board { display: grid; position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+  .cell { width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 17px; contain: strict; }
+  .cell.closed { background: var(--accent); color: var(--bg); }
+  .cell.open { background: var(--tile-open); }
+  .cell.mine-reveal { color: var(--mine); }
+  .cell.mine-hit { background: var(--mine); color: #fff; }
+  footer { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 10px 14px 18px; }
+  .pill { display: flex; gap: 14px; padding: 6px; border: 2px solid var(--border); border-radius: 99px; }
+  .mode { width: 58px; height: 58px; border-radius: 50%; display: flex; align-items: center; justify-content: center; }
+  .mode svg { width: 32px; height: 32px; }
+  .mode.active { background: var(--accent); color: var(--bg); }
+  .banner { display: none; align-items: center; gap: 12px; font-weight: 700; }
+  .banner.show { display: flex; }
+  .banner button { background: var(--accent); color: var(--bg); border-radius: 10px; padding: 8px 12px; }
   .shop { position: fixed; inset: 0; z-index: 10; display: none; align-items: center; justify-content: center; padding: 16px; background: rgba(0,0,0,.6); }
   .shop.show { display: flex; }
-  .shop-box { width: 100%; max-width: 360px; max-height: 90vh; overflow-y: auto; background: var(--surface); border: 1px solid var(--border); border-radius: 18px; padding: 14px; display: flex; flex-direction: column; gap: 8px; }
+  .shop-box { width: 100%; max-width: 360px; max-height: 90vh; overflow-y: auto; background: var(--surface); border-radius: 18px; padding: 14px; display: flex; flex-direction: column; gap: 8px; }
   .shop-note { font-size: .85rem; color: var(--text-muted); }
-  .shop-item { display: flex; align-items: center; gap: 10px; text-align: left; flex-shrink: 0; }
-  .shop-item.active { border-color: var(--accent); border-width: 2px; }
+  .shop-item { display: flex; align-items: center; gap: 10px; flex-shrink: 0; text-align: left; font-weight: 700; background: var(--surface-2); border: 2px solid var(--border); border-radius: 12px; padding: 10px 12px; }
+  .shop-item.active { border-color: var(--accent); }
   .swatch { width: 24px; height: 24px; border-radius: 50%; border: 2px solid var(--text-muted); }
   .shop-item .state { margin-left: auto; color: var(--text-muted); }
+  .n1{color:var(--n1)} .n2{color:var(--n2)} .n3{color:var(--n3)} .n4{color:var(--n4)} .n5{color:var(--n5)} .n6{color:var(--n6)} .n7{color:var(--n7)} .n8{color:var(--n8)}
 </style>
 </head>
 <body>
-
-<div class="app">
-  <div class="top-bar">
-    <div class="title-group">
-      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color: var(--accent)">
-        <circle cx="12" cy="12" r="6"/>
-        <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/>
-      </svg>
-      <h1>САПЁР</h1>
-    </div>
-
-    <button class="shop-btn" id="shop-btn">Темы · <span id="coins">0</span> 🪙</button>
+<header>
+  <button class="icon" id="menu-btn" aria-label="Меню">←</button>
+  <div class="stats"><div><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M10 1h4v3l2 1 2-2 3 3-2 2 1 2h3v4h-3l-1 2 2 2-3 3-2-2-2 1v3h-4v-3l-2-1-2 2-3-3 2-2-1-2H1v-4h3l1-2-2-2 3-3 2 2 2-1zm0 9v4h4v-4z" fill-rule="evenodd"/></svg><span id="mines-count"></span></div><small id="timer">0с</small></div>
+  <button class="icon" id="shop-btn" aria-label="Темы">🎨</button>
+</header>
+<main id="view"><div id="board"></div></main>
+<footer>
+  <div class="banner" id="banner"><span id="result"></span><button id="again">Ещё раз</button></div>
+  <div class="pill">
+    <button class="mode active" data-mode="dig" aria-label="Копать"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M10 1h4v3l2 1 2-2 3 3-2 2 1 2h3v4h-3l-1 2 2 2-3 3-2-2-2 1v3h-4v-3l-2-1-2 2-3-3 2-2-1-2H1v-4h3l1-2-2-2 3-3 2 2 2-1zm0 9v4h4v-4z" fill-rule="evenodd"/></svg></button>
+    <button class="mode" data-mode="flag" aria-label="Флаг"><svg width="32" height="32" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg></button>
   </div>
-
-  <div class="controls">
-    <div class="difficulties">
-      <button class="diff-btn active" data-diff="easy">Новичок</button>
-      <button class="diff-btn" data-diff="medium">Любитель</button>
-      <button class="diff-btn" data-diff="hard">Профи</button>
-    </div>
-
-    <div class="stats-bar">
-      <div class="stat-pill" title="Осталось мин">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="var(--flag)" stroke="var(--flag)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/>
-          <line x1="4" y1="22" x2="4" y2="15"/>
-        </svg>
-        <span id="mines-count">010</span>
-      </div>
-
-      <div class="stat-pill" title="Время">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-          <circle cx="12" cy="12" r="9"/>
-          <polyline points="12 7 12 12 15 14"/>
-        </svg>
-        <span id="timer">000</span>
-      </div>
-
-      <button class="reset-btn" id="reset-btn" title="Новая игра" aria-label="Новая игра">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
-          <path d="M3 3v5h5"/>
-        </svg>
-      </button>
-    </div>
-  </div>
-
-  <div class="mobile-mode-bar">
-    <span class="hint-desktop">ПК: ЛКМ — открыть, ПКМ — флаг</span>
-    <span class="hint-mobile">Режим касания:</span>
-    <div class="mode-toggle">
-      <button class="mode-btn active" id="mode-dig">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M14.5 3.5 20.5 9.5 9 21H3v-6L14.5 3.5z"/>
-        </svg>
-        Копать
-      </button>
-      <button class="mode-btn" id="mode-flag">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/>
-          <line x1="4" y1="22" x2="4" y2="15"/>
-        </svg>
-        Флаг
-      </button>
-    </div>
-  </div>
-
-  <div class="banner" id="banner"></div>
-
-  <div class="board-wrapper" id="board-wrapper">
-    <div class="board" id="board"></div>
-  </div>
-</div>
-
-<div class="shop" id="shop">
-  <div class="shop-box">
-    <div class="shop-note">Монеты за победы: Новичок +10, Любитель +30, Профи +80</div>
-    <div class="shop-note" id="shop-msg"></div>
-    <div id="shop-list" style="display:contents"></div>
-    <button class="shop-item" id="shop-close">Закрыть</button>
-  </div>
-</div>
-
+</footer>
+<div class="shop" id="menu"><div class="shop-box">
+  <button class="shop-item" data-diff="easy">Новичок · 9×15, 20 мин</button>
+  <button class="shop-item" data-diff="medium">Любитель · 14×22, 50 мин</button>
+  <button class="shop-item" data-diff="hard">Профи · 18×28, 99 мин</button>
+  <button class="shop-item" id="menu-close">Назад к игре</button>
+</div></div>
+<div class="shop" id="shop"><div class="shop-box">
+  <div class="shop-note">Монет: <b id="coins">0</b> 🪙. Новичок +10, Любитель +30, Профи +80</div>
+  <div class="shop-note" id="shop-msg"></div>
+  <div id="shop-list" style="display:contents"></div>
+  <button class="shop-item" id="shop-close">Закрыть</button>
+</div></div>
 <script>
-  const DIFFICULTIES = {
-    easy: { rows: 9, cols: 9, mines: 10 },
-    medium: { rows: 14, cols: 14, mines: 32 },
-    hard: { rows: 16, cols: 22, mines: 65 }
-  };
-
-  const SVG_FLAG = `<svg width="62%" height="62%" viewBox="0 0 24 24" fill="var(--flag)" stroke="var(--flag)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>`;
+  const SVG_FLAG = `<svg width="62%" height="62%" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>`;
   const SVG_MINE = `<svg width="64%" height="64%" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><path d="M12 2v3M12 19v3M4.93 4.93l2.12 2.12M16.95 16.95l2.12 2.12M2 12h3M19 12h3M4.93 19.07l2.12-2.12M16.95 7.05l2.12-2.12"/></svg>`;
-
-  let currentDiff = 'easy';
-  let touchMode = 'dig';
-  let grid = [];
-  let gameOver = false;
-  let firstClick = true;
-  let flagsPlaced = 0;
-  let cellsRevealed = 0;
-  let seconds = 0;
-  let timerInterval = null;
-
-  const boardEl = document.getElementById('board');
-  const boardWrapperEl = document.getElementById('board-wrapper');
-  const minesCountEl = document.getElementById('mines-count');
-  const timerEl = document.getElementById('timer');
-  const bannerEl = document.getElementById('banner');
-  const resetBtn = document.getElementById('reset-btn');
-  const modeDigBtn = document.getElementById('mode-dig');
-  const modeFlagBtn = document.getElementById('mode-flag');
-
-  function formatNum(n) {
-    const clamped = Math.max(-99, Math.min(999, n));
-    return clamped < 0
-      ? '-' + String(Math.abs(clamped)).padStart(2, '0')
-      : String(clamped).padStart(3, '0');
-  }
-
-  function updateCellSize() {
-    const { cols } = DIFFICULTIES[currentDiff];
-    const availableWidth = boardWrapperEl.clientWidth - 20;
-    const gap = 4;
-    const maxTile = Math.floor((availableWidth - (cols - 1) * gap) / cols);
-    const size = Math.max(26, Math.min(38, maxTile));
-    boardEl.style.setProperty('--cell-size', size + 'px');
-  }
-
-  window.addEventListener('resize', updateCellSize);
-
-  function initGame() {
-    const { rows, cols, mines } = DIFFICULTIES[currentDiff];
-    clearInterval(timerInterval);
-    timerInterval = null;
-    seconds = 0;
-    flagsPlaced = 0;
-    cellsRevealed = 0;
-    gameOver = false;
-    firstClick = true;
-
-    timerEl.textContent = '000';
-    minesCountEl.textContent = formatNum(mines);
-    bannerEl.className = 'banner';
-    bannerEl.textContent = '';
-
-    grid = Array.from({ length: rows }, (_, r) =>
-      Array.from({ length: cols }, (_, c) => ({
-        r, c,
-        mine: false,
-        open: false,
-        flagged: false,
-        adjacent: 0,
-        el: null
-      }))
-    );
-
-    boardEl.style.gridTemplateColumns = `repeat(${cols}, var(--cell-size, 34px))`;
-    boardEl.innerHTML = '';
-
-    for (let r = 0; r < rows; r++) {
-      for (let c = 0; c < cols; c++) {
-        const cellEl = document.createElement('div');
-        cellEl.className = 'cell closed';
-        cellEl.dataset.r = r;
-        cellEl.dataset.c = c;
-
-        let pressTimer = null;
-        let longPressed = false;
-        let touching = false;
-
-        cellEl.addEventListener('touchstart', (e) => {
-          touching = true;
-          longPressed = false;
-          pressTimer = setTimeout(() => {
-            longPressed = true;
-            toggleFlag(r, c);
-            if (navigator.vibrate) navigator.vibrate(25);
-          }, 360);
-        }, { passive: true });
-
-        cellEl.addEventListener('touchend', () => {
-          touching = false;
-          clearTimeout(pressTimer);
-        });
-
-        cellEl.addEventListener('touchcancel', () => {
-          touching = false;
-          clearTimeout(pressTimer);
-        });
-
-        cellEl.addEventListener('touchmove', () => {
-          clearTimeout(pressTimer);
-        }, { passive: true });
-
-        cellEl.addEventListener('click', (e) => {
-          if (longPressed) {
-            longPressed = false;
-            return;
-          }
-          if (touchMode === 'flag') {
-            toggleFlag(r, c);
-          } else {
-            handleCellClick(r, c);
-          }
-        });
-
-        cellEl.addEventListener('contextmenu', (e) => {
-          e.preventDefault();
-          if (touching) return;
-          toggleFlag(r, c);
-        });
-
-        grid[r][c].el = cellEl;
-        boardEl.appendChild(cellEl);
-      }
-    }
-
-    updateCellSize();
-  }
-
-  function startTimer() {
-    if (timerInterval) return;
-    timerInterval = setInterval(() => {
-      seconds++;
-      timerEl.textContent = formatNum(seconds);
-    }, 1000);
-  }
-
-  function placeMines(safeR, safeC) {
-    const { rows, cols, mines } = DIFFICULTIES[currentDiff];
-    let placed = 0;
-    while (placed < mines) {
-      const r = Math.floor(Math.random() * rows);
-      const c = Math.floor(Math.random() * cols);
-      if (Math.abs(r - safeR) <= 1 && Math.abs(c - safeC) <= 1) continue;
-      if (!grid[r][c].mine) {
-        grid[r][c].mine = true;
-        placed++;
-      }
-    }
-
-    for (let r = 0; r < rows; r++) {
-      for (let c = 0; c < cols; c++) {
-        if (grid[r][c].mine) continue;
-        let count = 0;
-        forEachNeighbor(r, c, (nr, nc) => {
-          if (grid[nr][nc].mine) count++;
-        });
-        grid[r][c].adjacent = count;
-      }
-    }
-  }
-
-  function forEachNeighbor(r, c, fn) {
-    const { rows, cols } = DIFFICULTIES[currentDiff];
-    for (let dr = -1; dr <= 1; dr++) {
-      for (let dc = -1; dc <= 1; dc++) {
-        if (dr === 0 && dc === 0) continue;
-        const nr = r + dr;
-        const nc = c + dc;
-        if (nr >= 0 && nr < rows && nc >= 0 && nc < cols) {
-          fn(nr, nc);
-        }
-      }
-    }
-  }
-
-  function toggleFlag(r, c) {
-    if (gameOver) return;
-    const cell = grid[r][c];
-    if (cell.open) return;
-
-    const { mines } = DIFFICULTIES[currentDiff];
-    cell.flagged = !cell.flagged;
-    if (cell.flagged) {
-      flagsPlaced++;
-      cell.el.classList.add('flagged');
-      cell.el.innerHTML = SVG_FLAG;
-    } else {
-      flagsPlaced--;
-      cell.el.classList.remove('flagged');
-      cell.el.innerHTML = '';
-    }
-    minesCountEl.textContent = formatNum(mines - flagsPlaced);
-  }
-
-  function handleCellClick(r, c) {
-    if (gameOver) return;
-    const cell = grid[r][c];
-    if (cell.flagged) return;
-
-    if (cell.open && cell.adjacent > 0) {
-      let flaggedNeighbors = 0;
-      forEachNeighbor(r, c, (nr, nc) => {
-        if (grid[nr][nc].flagged) flaggedNeighbors++;
-      });
-      if (flaggedNeighbors === cell.adjacent) {
-        forEachNeighbor(r, c, (nr, nc) => {
-          if (!grid[nr][nc].open && !grid[nr][nc].flagged) {
-            revealCell(nr, nc);
-          }
-        });
-        checkWin();
-      }
-      return;
-    }
-
-    if (cell.open) return;
-
-    if (firstClick) {
-      firstClick = false;
-      placeMines(r, c);
-      startTimer();
-    }
-
-    revealCell(r, c);
-    checkWin();
-  }
-
-  // Без рекурсии: сначала считаем, затем обновляем экран одним проходом
-  function revealCell(r, c) {
-    if (gameOver) return;
-    const queue = [grid[r][c]];
-    const opened = [];
-    let hit = null;
-    while (queue.length) {
-      const cell = queue.pop();
-      if (cell.open || cell.flagged) continue;
-      cell.open = true;
-      if (cell.mine) { hit = cell; break; }
-      opened.push(cell);
-      cellsRevealed++;
-      if (cell.adjacent === 0) {
-        forEachNeighbor(cell.r, cell.c, (nr, nc) => queue.push(grid[nr][nc]));
-      }
-    }
-    // Анимация только для небольших открытий, иначе телефон подтормаживает
-    const animate = opened.length <= 12 ? ' pop' : '';
-    for (const cell of opened) {
-      cell.el.className = 'cell open' + animate + (cell.adjacent ? ' n' + cell.adjacent : '');
-      if (cell.adjacent) cell.el.textContent = cell.adjacent;
-    }
-    if (hit) {
-      hit.el.className = 'cell open mine-hit';
-      hit.el.innerHTML = SVG_MINE;
-      endGame(false);
-    }
-  }
-
-  function checkWin() {
-    if (gameOver) return;
-    const { rows, cols, mines } = DIFFICULTIES[currentDiff];
-    if (cellsRevealed === rows * cols - mines) {
-      endGame(true);
-    }
-  }
-
-  function endGame(won) {
-    gameOver = true;
-    clearInterval(timerInterval);
-    const { rows, cols } = DIFFICULTIES[currentDiff];
-
-    for (let r = 0; r < rows; r++) {
-      for (let c = 0; c < cols; c++) {
-        const cell = grid[r][c];
-        if (cell.mine && !cell.open) {
-          if (won) {
-            if (!cell.flagged) {
-              cell.el.classList.add('flagged');
-              cell.el.innerHTML = SVG_FLAG;
-            }
-          } else if (!cell.flagged) {
-            cell.el.classList.remove('closed');
-            cell.el.classList.add('open', 'mine-reveal');
-            cell.el.innerHTML = SVG_MINE;
-          }
-        }
-      }
-    }
-
-    if (won) {
-      minesCountEl.textContent = '000';
-      save.coins += REWARDS[currentDiff];
-      persist();
-      bannerEl.textContent = `Победа за ${seconds} сек. +${REWARDS[currentDiff]} 🪙`;
-      bannerEl.className = 'banner show win';
-    } else {
-      bannerEl.textContent = 'Взрыв! Нажмите кнопку обновления, чтобы сыграть снова.';
-      bannerEl.className = 'banner show lose';
-    }
-  }
-
   const THEMES = [
     ['graphite', 'Графит', 0, '#383d45'],
     ['sage', 'Шалфей', 30, '#434f48'],
@@ -1106,29 +401,202 @@
   applyTheme();
   persist();
 
-  document.querySelectorAll('.diff-btn').forEach(btn => {
-    btn.addEventListener('click', () => {
-      document.querySelectorAll('.diff-btn').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
-      currentDiff = btn.dataset.diff;
-      initGame();
-    });
+
+  const DIFF = { easy: { rows: 15, cols: 9, mines: 20 }, medium: { rows: 22, cols: 14, mines: 50 }, hard: { rows: 28, cols: 18, mines: 99 } };
+  const SIZE = 32;
+  const $ = id => document.getElementById(id);
+  const view = $('view'), board = $('board');
+  let diff = 'easy', mode = 'dig', grid, gameOver, first, flags, revealed, seconds, timer;
+  let scale = 1, x = 0, y = 0, fit = 1;
+
+  // ---- Камера ----
+  function draw() {
+    const { rows, cols } = DIFF[diff];
+    const place = (pos, size, area) => size <= area ? (area - size) / 2 : Math.min(0, Math.max(area - size, pos));
+    x = place(x, cols * SIZE * scale, view.clientWidth);
+    y = place(y, rows * SIZE * scale, view.clientHeight);
+    board.style.transform = `translate(${x}px, ${y}px) scale(${scale})`;
+  }
+  function fitBoard() {
+    const { rows, cols } = DIFF[diff];
+    fit = Math.min(view.clientWidth / (cols * SIZE), view.clientHeight / (rows * SIZE));
+    scale = fit; x = y = 0;
+    draw();
+  }
+  function zoom(factor, cx, cy) {
+    const next = Math.max(fit, Math.min(3, scale * factor));
+    x = cx - (cx - x) * next / scale;
+    y = cy - (cy - y) * next / scale;
+    scale = next;
+    draw();
+  }
+
+  // ---- Жесты ----
+  const pointers = new Map();
+  let target = null, startX = 0, startY = 0, dragged = false, pressTimer = null;
+  const local = e => { const r = view.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
+  view.addEventListener('pointerdown', e => {
+    if (e.button !== 0) return;
+    view.setPointerCapture(e.pointerId);
+    const p = local(e);
+    pointers.set(e.pointerId, p);
+    clearTimeout(pressTimer);
+    if (pointers.size > 1) { dragged = true; return; }
+    dragged = false; startX = p.x; startY = p.y;
+    target = e.target.closest('.cell');
+    if (target && e.pointerType !== 'mouse') {
+      pressTimer = setTimeout(() => {
+        toggleFlag(+target.dataset.r, +target.dataset.c);
+        if (navigator.vibrate) navigator.vibrate(25);
+        target = null;
+      }, 360);
+    }
   });
-
-  modeDigBtn.addEventListener('click', () => {
-    touchMode = 'dig';
-    modeDigBtn.classList.add('active');
-    modeFlagBtn.classList.remove('active');
+  view.addEventListener('pointermove', e => {
+    const old = pointers.get(e.pointerId);
+    if (!old) return;
+    const p = local(e);
+    if (pointers.size === 1) {
+      if (!dragged && Math.hypot(p.x - startX, p.y - startY) < 8) return;
+      dragged = true; clearTimeout(pressTimer);
+      x += p.x - old.x; y += p.y - old.y;
+      pointers.set(e.pointerId, p);
+      draw();
+    } else {
+      const other = [...pointers].find(([id]) => id !== e.pointerId)[1];
+      const before = Math.hypot(old.x - other.x, old.y - other.y);
+      const after = Math.hypot(p.x - other.x, p.y - other.y);
+      x += (p.x - old.x) / 2; y += (p.y - old.y) / 2;
+      pointers.set(e.pointerId, p);
+      if (before > 0) zoom(after / before, (p.x + other.x) / 2, (p.y + other.y) / 2);
+    }
   });
-
-  modeFlagBtn.addEventListener('click', () => {
-    touchMode = 'flag';
-    modeFlagBtn.classList.add('active');
-    modeDigBtn.classList.remove('active');
+  function release(e) {
+    if (!pointers.delete(e.pointerId)) return;
+    clearTimeout(pressTimer);
+    if (e.type === 'pointerup' && !dragged && target && !pointers.size) {
+      const r = +target.dataset.r, c = +target.dataset.c;
+      if (mode === 'flag' && !grid[r][c].open) toggleFlag(r, c); else handleCellClick(r, c);
+    }
+  }
+  view.addEventListener('pointerup', release);
+  view.addEventListener('pointercancel', release);
+  let lastPointer = '';
+  view.addEventListener('pointerdown', e => lastPointer = e.pointerType);
+  view.addEventListener('contextmenu', e => {
+    e.preventDefault();
+    const cell = e.target.closest('.cell');
+    if (cell && lastPointer === 'mouse') toggleFlag(+cell.dataset.r, +cell.dataset.c);
   });
+  view.addEventListener('wheel', e => { e.preventDefault(); const p = local(e); zoom(e.deltaY < 0 ? 1.15 : 0.87, p.x, p.y); }, { passive: false });
+  window.addEventListener('resize', fitBoard);
 
-  resetBtn.addEventListener('click', initGame);
+  // ---- Игра ----
+  function initGame() {
+    const { rows, cols, mines } = DIFF[diff];
+    clearInterval(timer); timer = null;
+    seconds = flags = revealed = 0; gameOver = false; first = true;
+    $('timer').textContent = '0с';
+    $('mines-count').textContent = mines;
+    $('banner').classList.remove('show');
+    board.innerHTML = '';
+    board.style.gridTemplateColumns = `repeat(${cols}, ${SIZE}px)`;
+    grid = Array.from({ length: rows }, (_, r) => Array.from({ length: cols }, (_, c) => {
+      const el = document.createElement('div');
+      el.className = 'cell closed';
+      el.dataset.r = r; el.dataset.c = c;
+      board.appendChild(el);
+      return { r, c, el, mine: false, open: false, flagged: false, adjacent: 0 };
+    }));
+    fitBoard();
+  }
+  function forEachNeighbor(r, c, fn) {
+    for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) {
+      if ((dr || dc) && grid[r + dr] && grid[r + dr][c + dc]) fn(r + dr, c + dc);
+    }
+  }
+  function placeMines(sr, sc) {
+    const { rows, cols, mines } = DIFF[diff];
+    for (let n = 0; n < mines;) {
+      const r = Math.random() * rows | 0, c = Math.random() * cols | 0;
+      if (grid[r][c].mine || (Math.abs(r - sr) <= 1 && Math.abs(c - sc) <= 1)) continue;
+      grid[r][c].mine = true; n++;
+      forEachNeighbor(r, c, (nr, nc) => grid[nr][nc].adjacent++);
+    }
+  }
+  function setFlag(cell, on) {
+    cell.flagged = on;
+    cell.el.innerHTML = on ? SVG_FLAG : '';
+  }
+  function toggleFlag(r, c) {
+    const cell = grid[r][c];
+    if (gameOver || cell.open) return;
+    setFlag(cell, !cell.flagged);
+    flags += cell.flagged ? 1 : -1;
+    $('mines-count').textContent = DIFF[diff].mines - flags;
+  }
+  function handleCellClick(r, c) {
+    const cell = grid[r][c];
+    if (gameOver || cell.flagged) return;
+    if (cell.open) {
+      let near = 0;
+      forEachNeighbor(r, c, (nr, nc) => { if (grid[nr][nc].flagged) near++; });
+      if (cell.adjacent && near === cell.adjacent) forEachNeighbor(r, c, revealCell);
+    } else {
+      if (first) {
+        first = false;
+        placeMines(r, c);
+        timer = setInterval(() => $('timer').textContent = ++seconds + 'с', 1000);
+      }
+      revealCell(r, c);
+    }
+    if (!gameOver && revealed === DIFF[diff].rows * DIFF[diff].cols - DIFF[diff].mines) endGame(true);
+  }
+  function revealCell(r, c) {
+    if (gameOver) return;
+    const queue = [grid[r][c]];
+    while (queue.length) {
+      const cell = queue.pop();
+      if (cell.open || cell.flagged) continue;
+      cell.open = true;
+      cell.el.className = 'cell open' + (cell.adjacent ? ' n' + cell.adjacent : '');
+      if (cell.mine) {
+        cell.el.className = 'cell open mine-hit';
+        cell.el.innerHTML = SVG_MINE;
+        endGame(false);
+        return;
+      }
+      revealed++;
+      if (cell.adjacent) cell.el.textContent = cell.adjacent;
+      else forEachNeighbor(cell.r, cell.c, (nr, nc) => queue.push(grid[nr][nc]));
+    }
+  }
+  function endGame(won) {
+    gameOver = true;
+    clearInterval(timer);
+    for (const cell of grid.flat()) {
+      if (!cell.mine || cell.open || cell.flagged) continue;
+      if (won) setFlag(cell, true);
+      else { cell.el.className = 'cell open mine-reveal'; cell.el.innerHTML = SVG_MINE; }
+    }
+    if (won) { save.coins += REWARDS[diff]; persist(); $('mines-count').textContent = 0; }
+    $('result').textContent = won ? `Победа! +${REWARDS[diff]} 🪙` : 'Взрыв!';
+    $('banner').classList.add('show');
+    fitBoard();
+  }
 
+  document.querySelectorAll('.mode').forEach(b => b.addEventListener('click', () => {
+    mode = b.dataset.mode;
+    document.querySelectorAll('.mode').forEach(m => m.classList.toggle('active', m === b));
+  }));
+  document.querySelectorAll('[data-diff]').forEach(b => b.addEventListener('click', () => {
+    diff = b.dataset.diff;
+    $('menu').classList.remove('show');
+    initGame();
+  }));
+  $('menu-btn').addEventListener('click', () => $('menu').classList.add('show'));
+  $('menu-close').addEventListener('click', () => $('menu').classList.remove('show'));
+  $('again').addEventListener('click', initGame);
   initGame();
 </script>
 </body>
