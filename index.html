@@ -1,0 +1,1135 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Сапёр — Векторная игра</title>
+<style>
+  :root {
+    --bg: #1e2024;
+    --surface: #282b30;
+    --surface-2: #32363d;
+    --tile-closed: #383d45;
+    --tile-hover: #424852;
+    --tile-open: #23262b;
+    --border: #454b54;
+    --text: #e6e8ec;
+    --text-muted: #9aa0aa;
+    --accent: #6c8ebf;
+    --flag: #e06c75;
+    --mine: #e06c75;
+    --shadow: rgba(0, 0, 0, 0.28);
+    --n1: #61afef;
+    --n2: #98c379;
+    --n3: #e06c75;
+    --n4: #c678dd;
+    --n5: #e5c07b;
+    --n6: #56b6c2;
+    --n7: #d19a66;
+    --n8: #abb2bf;
+  }
+
+  [data-theme="sage"] {
+    --bg: #262c28;
+    --surface: #303833;
+    --surface-2: #3a443e;
+    --tile-closed: #434f48;
+    --tile-hover: #4e5c54;
+    --tile-open: #29302c;
+    --border: #526158;
+    --text: #e7ece8;
+    --text-muted: #9eb0a5;
+    --accent: #7da88b;
+    --flag: #d97a6c;
+    --mine: #d97a6c;
+    --shadow: rgba(0, 0, 0, 0.25);
+    --n1: #79b8a8;
+    --n2: #9bc483;
+    --n3: #e08275;
+    --n4: #b894c9;
+    --n5: #dec078;
+    --n6: #70b5bd;
+    --n7: #d49b6a;
+    --n8: #b5c2ba;
+  }
+
+  [data-theme="sand"] {
+    --bg: #dfd8cc;
+    --surface: #ebe5da;
+    --surface-2: #f4efe6;
+    --tile-closed: #cfc6b6;
+    --tile-hover: #c4baaa;
+    --tile-open: #e6dfd3;
+    --border: #b8ae9c;
+    --text: #38332c;
+    --text-muted: #756d61;
+    --accent: #8c6d53;
+    --flag: #c45649;
+    --mine: #38332c;
+    --shadow: rgba(65, 55, 42, 0.14);
+    --n1: #3b6ea5;
+    --n2: #4c7a49;
+    --n3: #b84a3e;
+    --n4: #7b528c;
+    --n5: #9e6b2b;
+    --n6: #397d82;
+    --n7: #8a5336;
+    --n8: #5e584f;
+  }
+
+  [data-theme="terracotta"] {
+    --bg: #2d2220;
+    --surface: #382b28;
+    --surface-2: #453531;
+    --tile-closed: #523f3a;
+    --tile-hover: #614b45;
+    --tile-open: #2f2422;
+    --border: #69524c;
+    --text: #f0e6e4;
+    --text-muted: #b59f9a;
+    --accent: #d4846a;
+    --flag: #e8b86d;
+    --mine: #e06c60;
+    --shadow: rgba(0, 0, 0, 0.3);
+    --n1: #7ab0d4;
+    --n2: #8ec282;
+    --n3: #e87a6b;
+    --n4: #c98ec2;
+    --n5: #e6bd73;
+    --n6: #72bfba;
+    --n7: #db9567;
+    --n8: #c4b3af;
+  }
+
+  [data-theme="nord"] {
+    --bg: #2e3440;
+    --surface: #3b4252;
+    --surface-2: #434c5e;
+    --tile-closed: #4c566a;
+    --tile-hover: #58647a;
+    --tile-open: #2b303b;
+    --border: #5e6a82;
+    --text: #eceff4;
+    --text-muted: #a5b0c2;
+    --accent: #88c0d0;
+    --flag: #bf616a;
+    --mine: #bf616a;
+    --shadow: rgba(15, 18, 24, 0.28);
+    --n1: #81a1c1;
+    --n2: #a3be8c;
+    --n3: #bf616a;
+    --n4: #b48ead;
+    --n5: #ebcb8b;
+    --n6: #88c0d0;
+    --n7: #d08770;
+    --n8: #d8dee9;
+  }
+
+  [data-theme="midnight"] {
+    --bg: #0f1020;
+    --surface: #191a30;
+    --surface-2: #232544;
+    --tile-closed: #2d3058;
+    --tile-hover: #383c6c;
+    --tile-open: #13142a;
+    --border: #444880;
+    --text: #e8e9ff;
+    --text-muted: #9a9cc8;
+    --accent: #7b7ff0;
+    --flag: #ff6b8a;
+    --mine: #ff6b8a;
+    --shadow: rgba(0, 0, 0, 0.3);
+    --n1: #6cb6ff;
+    --n2: #8fd17a;
+    --n3: #ff7b72;
+    --n4: #d2a8ff;
+    --n5: #f2cc60;
+    --n6: #56d4dd;
+    --n7: #ffa657;
+    --n8: #c9d1d9;
+  }
+
+  [data-theme="ocean"] {
+    --bg: #08222c;
+    --surface: #0f313e;
+    --surface-2: #164251;
+    --tile-closed: #1d5467;
+    --tile-hover: #24667c;
+    --tile-open: #0b2a35;
+    --border: #2d7086;
+    --text: #e4f6fb;
+    --text-muted: #8fbcc8;
+    --accent: #2fa8bf;
+    --flag: #ff8a70;
+    --mine: #ff8a70;
+    --shadow: rgba(0, 0, 0, 0.3);
+    --n1: #6cb6ff;
+    --n2: #8fd17a;
+    --n3: #ff7b72;
+    --n4: #d2a8ff;
+    --n5: #f2cc60;
+    --n6: #56d4dd;
+    --n7: #ffa657;
+    --n8: #c9d1d9;
+  }
+
+  [data-theme="forest"] {
+    --bg: #141d12;
+    --surface: #1f2b1b;
+    --surface-2: #2a3a25;
+    --tile-closed: #364b2f;
+    --tile-hover: #425c3a;
+    --tile-open: #182316;
+    --border: #4f6a45;
+    --text: #ecf3e4;
+    --text-muted: #a4b897;
+    --accent: #6f9e4c;
+    --flag: #f08a5d;
+    --mine: #f08a5d;
+    --shadow: rgba(0, 0, 0, 0.3);
+    --n1: #6cb6ff;
+    --n2: #8fd17a;
+    --n3: #ff7b72;
+    --n4: #d2a8ff;
+    --n5: #f2cc60;
+    --n6: #56d4dd;
+    --n7: #ffa657;
+    --n8: #c9d1d9;
+  }
+
+  [data-theme="sakura"] {
+    --bg: #f6e4e9;
+    --surface: #fcf0f3;
+    --surface-2: #fff7f9;
+    --tile-closed: #efc6d2;
+    --tile-hover: #e8b4c3;
+    --tile-open: #f9ebef;
+    --border: #d9a0b1;
+    --text: #4a2c36;
+    --text-muted: #8a6170;
+    --accent: #b5486c;
+    --flag: #c93456;
+    --mine: #c93456;
+    --shadow: rgba(0, 0, 0, 0.12);
+    --n1: #2a5f9e;
+    --n2: #3d7038;
+    --n3: #b03030;
+    --n4: #6f3f8c;
+    --n5: #8a5a14;
+    --n6: #1f6f75;
+    --n7: #8a4a2a;
+    --n8: #554a50;
+  }
+
+  [data-theme="neon"] {
+    --bg: #07070d;
+    --surface: #101019;
+    --surface-2: #191926;
+    --tile-closed: #232336;
+    --tile-hover: #2f2f48;
+    --tile-open: #0b0b13;
+    --border: #4a3f7a;
+    --text: #f2f0ff;
+    --text-muted: #9d98c4;
+    --accent: #b026ff;
+    --flag: #ff2fb3;
+    --mine: #ff2fb3;
+    --shadow: rgba(0, 0, 0, 0.3);
+    --n1: #6cb6ff;
+    --n2: #8fd17a;
+    --n3: #ff7b72;
+    --n4: #d2a8ff;
+    --n5: #f2cc60;
+    --n6: #56d4dd;
+    --n7: #ffa657;
+    --n8: #c9d1d9;
+  }
+
+  [data-theme="gold"] {
+    --bg: #17130a;
+    --surface: #241e10;
+    --surface-2: #322a16;
+    --tile-closed: #47391a;
+    --tile-hover: #574621;
+    --tile-open: #1c170c;
+    --border: #8a6d2a;
+    --text: #fff3d0;
+    --text-muted: #c4ad76;
+    --accent: #a8821f;
+    --flag: #ff7a59;
+    --mine: #ff7a59;
+    --shadow: rgba(0, 0, 0, 0.3);
+    --n1: #6cb6ff;
+    --n2: #8fd17a;
+    --n3: #ff7b72;
+    --n4: #d2a8ff;
+    --n5: #f2cc60;
+    --n6: #56d4dd;
+    --n7: #ffa657;
+    --n8: #c9d1d9;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+  }
+
+  body {
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background-color: var(--bg);
+    color: var(--text);
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 14px;
+    transition: background-color 0.35s ease, color 0.35s ease;
+    overflow-x: hidden;
+  }
+
+  .app {
+    width: 100%;
+    max-width: 720px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 18px;
+    box-shadow: 0 14px 36px var(--shadow);
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    transition: background-color 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease;
+  }
+
+  .top-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .title-group {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .title-group h1 {
+    font-size: 1.25rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+  }
+
+  .themes {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    background: var(--surface-2);
+    padding: 5px 8px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    transition: background-color 0.35s ease, border-color 0.35s ease;
+  }
+
+  .theme-btn {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    border: 2px solid transparent;
+    cursor: pointer;
+    transition: transform 0.2s ease, border-color 0.2s ease;
+  }
+
+  .theme-btn:hover {
+    transform: scale(1.15);
+  }
+
+  .theme-btn.active {
+    border-color: var(--text);
+    transform: scale(1.15);
+  }
+
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .difficulties {
+    display: flex;
+    gap: 6px;
+    background: var(--surface-2);
+    padding: 4px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+  }
+
+  .diff-btn {
+    background: transparent;
+    border: none;
+    color: var(--text-muted);
+    padding: 6px 12px;
+    border-radius: 8px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.25s ease;
+  }
+
+  .diff-btn.active {
+    background: var(--accent);
+    color: #fff;
+  }
+
+  .stats-bar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .stat-pill {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    padding: 6px 12px;
+    border-radius: 12px;
+    font-weight: 700;
+    font-size: 0.95rem;
+    font-variant-numeric: tabular-nums;
+    transition: background-color 0.35s ease, border-color 0.35s ease;
+  }
+
+  .reset-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    height: 38px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text);
+    cursor: pointer;
+    transition: transform 0.2s ease, background-color 0.25s ease;
+  }
+
+  .reset-btn:hover {
+    background: var(--tile-hover);
+  }
+
+  .reset-btn:active {
+    transform: scale(0.92);
+  }
+
+  .mobile-mode-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    background: var(--surface-2);
+    padding: 8px 12px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    font-size: 0.85rem;
+    color: var(--text-muted);
+  }
+
+  .mode-toggle {
+    display: flex;
+    gap: 6px;
+  }
+
+  .mode-btn {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+
+  .mode-btn.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+
+  .board-wrapper {
+    width: 100%;
+    overflow: auto;
+    display: flex;
+    justify-content: flex-start;
+    align-items: center;
+    padding: 6px;
+    border-radius: 14px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    transition: background-color 0.35s ease, border-color 0.35s ease;
+  }
+
+  .board {
+    margin: 0 auto;
+    flex-shrink: 0;
+    display: grid;
+    gap: 4px;
+    padding: 4px;
+    touch-action: manipulation;
+  }
+
+  .cell {
+    width: var(--cell-size, 34px);
+    height: var(--cell-size, 34px);
+    border-radius: 8px;
+    background: var(--tile-closed);
+    border: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    font-size: calc(var(--cell-size, 34px) * 0.52);
+    cursor: pointer;
+    position: relative;
+    contain: strict;
+  }
+
+  @media (hover: hover) {
+    .cell.closed:hover {
+      background: var(--tile-hover);
+      transform: translateY(-1px);
+    }
+  }
+
+  .cell.closed:active {
+    transform: scale(0.9);
+  }
+
+  .cell.open {
+    background: var(--tile-open);
+    border-color: transparent;
+    cursor: default;
+  }
+
+  .cell.pop {
+    animation: popOpen 0.2s ease-out;
+  }
+
+  .cell.mine-hit {
+    background: var(--mine);
+    color: #fff;
+    animation: shake 0.38s ease;
+  }
+
+  .cell.flagged svg {
+    animation: flagDrop 0.26s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+  }
+
+  .cell.mine-reveal svg {
+    animation: minePop 0.3s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+  }
+
+  @keyframes popOpen {
+    0% {
+      transform: scale(0.78);
+      opacity: 0.4;
+    }
+    70% {
+      transform: scale(1.04);
+    }
+    100% {
+      transform: scale(1);
+      opacity: 1;
+    }
+  }
+
+  @keyframes flagDrop {
+    0% {
+      transform: scale(0.3) translateY(-6px);
+      opacity: 0;
+    }
+    100% {
+      transform: scale(1) translateY(0);
+      opacity: 1;
+    }
+  }
+
+  @keyframes minePop {
+    0% {
+      transform: scale(0.2);
+      opacity: 0;
+    }
+    100% {
+      transform: scale(1);
+      opacity: 1;
+    }
+  }
+
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-4px); }
+    50% { transform: translateX(4px); }
+    75% { transform: translateX(-3px); }
+  }
+
+  .n1 { color: var(--n1); }
+  .n2 { color: var(--n2); }
+  .n3 { color: var(--n3); }
+  .n4 { color: var(--n4); }
+  .n5 { color: var(--n5); }
+  .n6 { color: var(--n6); }
+  .n7 { color: var(--n7); }
+  .n8 { color: var(--n8); }
+
+  .banner {
+    text-align: center;
+    font-weight: 700;
+    font-size: 0.95rem;
+    padding: 10px 14px;
+    border-radius: 12px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    opacity: 0;
+    transform: translateY(-4px);
+    pointer-events: none;
+    transition: opacity 0.3s ease, transform 0.3s ease;
+    display: none;
+  }
+
+  .banner.show {
+    display: block;
+    opacity: 1;
+    transform: translateY(0);
+    pointer-events: auto;
+  }
+
+  .banner.win {
+    border-color: var(--n2);
+    color: var(--n2);
+  }
+
+  .banner.lose {
+    border-color: var(--flag);
+    color: var(--flag);
+  }
+
+  @media (max-width: 520px) {
+    .app {
+      padding: 12px;
+      border-radius: 16px;
+    }
+    .hint-desktop {
+      display: none;
+    }
+  }
+  .shop-btn, .shop-item { font: inherit; font-weight: 700; color: var(--text); background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px; padding: 8px 12px; cursor: pointer; }
+  .shop { position: fixed; inset: 0; z-index: 10; display: none; align-items: center; justify-content: center; padding: 16px; background: rgba(0,0,0,.6); }
+  .shop.show { display: flex; }
+  .shop-box { width: 100%; max-width: 360px; max-height: 90vh; overflow-y: auto; background: var(--surface); border: 1px solid var(--border); border-radius: 18px; padding: 14px; display: flex; flex-direction: column; gap: 8px; }
+  .shop-note { font-size: .85rem; color: var(--text-muted); }
+  .shop-item { display: flex; align-items: center; gap: 10px; text-align: left; flex-shrink: 0; }
+  .shop-item.active { border-color: var(--accent); border-width: 2px; }
+  .swatch { width: 24px; height: 24px; border-radius: 50%; border: 2px solid var(--text-muted); }
+  .shop-item .state { margin-left: auto; color: var(--text-muted); }
+</style>
+</head>
+<body>
+
+<div class="app">
+  <div class="top-bar">
+    <div class="title-group">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color: var(--accent)">
+        <circle cx="12" cy="12" r="6"/>
+        <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/>
+      </svg>
+      <h1>САПЁР</h1>
+    </div>
+
+    <button class="shop-btn" id="shop-btn">Темы · <span id="coins">0</span> 🪙</button>
+  </div>
+
+  <div class="controls">
+    <div class="difficulties">
+      <button class="diff-btn active" data-diff="easy">Новичок</button>
+      <button class="diff-btn" data-diff="medium">Любитель</button>
+      <button class="diff-btn" data-diff="hard">Профи</button>
+    </div>
+
+    <div class="stats-bar">
+      <div class="stat-pill" title="Осталось мин">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="var(--flag)" stroke="var(--flag)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/>
+          <line x1="4" y1="22" x2="4" y2="15"/>
+        </svg>
+        <span id="mines-count">010</span>
+      </div>
+
+      <div class="stat-pill" title="Время">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="9"/>
+          <polyline points="12 7 12 12 15 14"/>
+        </svg>
+        <span id="timer">000</span>
+      </div>
+
+      <button class="reset-btn" id="reset-btn" title="Новая игра" aria-label="Новая игра">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+          <path d="M3 3v5h5"/>
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <div class="mobile-mode-bar">
+    <span class="hint-desktop">ПК: ЛКМ — открыть, ПКМ — флаг</span>
+    <span class="hint-mobile">Режим касания:</span>
+    <div class="mode-toggle">
+      <button class="mode-btn active" id="mode-dig">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M14.5 3.5 20.5 9.5 9 21H3v-6L14.5 3.5z"/>
+        </svg>
+        Копать
+      </button>
+      <button class="mode-btn" id="mode-flag">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/>
+          <line x1="4" y1="22" x2="4" y2="15"/>
+        </svg>
+        Флаг
+      </button>
+    </div>
+  </div>
+
+  <div class="banner" id="banner"></div>
+
+  <div class="board-wrapper" id="board-wrapper">
+    <div class="board" id="board"></div>
+  </div>
+</div>
+
+<div class="shop" id="shop">
+  <div class="shop-box">
+    <div class="shop-note">Монеты за победы: Новичок +10, Любитель +30, Профи +80</div>
+    <div class="shop-note" id="shop-msg"></div>
+    <div id="shop-list" style="display:contents"></div>
+    <button class="shop-item" id="shop-close">Закрыть</button>
+  </div>
+</div>
+
+<script>
+  const DIFFICULTIES = {
+    easy: { rows: 9, cols: 9, mines: 10 },
+    medium: { rows: 14, cols: 14, mines: 32 },
+    hard: { rows: 16, cols: 22, mines: 65 }
+  };
+
+  const SVG_FLAG = `<svg width="62%" height="62%" viewBox="0 0 24 24" fill="var(--flag)" stroke="var(--flag)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>`;
+  const SVG_MINE = `<svg width="64%" height="64%" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><path d="M12 2v3M12 19v3M4.93 4.93l2.12 2.12M16.95 16.95l2.12 2.12M2 12h3M19 12h3M4.93 19.07l2.12-2.12M16.95 7.05l2.12-2.12"/></svg>`;
+
+  let currentDiff = 'easy';
+  let touchMode = 'dig';
+  let grid = [];
+  let gameOver = false;
+  let firstClick = true;
+  let flagsPlaced = 0;
+  let cellsRevealed = 0;
+  let seconds = 0;
+  let timerInterval = null;
+
+  const boardEl = document.getElementById('board');
+  const boardWrapperEl = document.getElementById('board-wrapper');
+  const minesCountEl = document.getElementById('mines-count');
+  const timerEl = document.getElementById('timer');
+  const bannerEl = document.getElementById('banner');
+  const resetBtn = document.getElementById('reset-btn');
+  const modeDigBtn = document.getElementById('mode-dig');
+  const modeFlagBtn = document.getElementById('mode-flag');
+
+  function formatNum(n) {
+    const clamped = Math.max(-99, Math.min(999, n));
+    return clamped < 0
+      ? '-' + String(Math.abs(clamped)).padStart(2, '0')
+      : String(clamped).padStart(3, '0');
+  }
+
+  function updateCellSize() {
+    const { cols } = DIFFICULTIES[currentDiff];
+    const availableWidth = boardWrapperEl.clientWidth - 20;
+    const gap = 4;
+    const maxTile = Math.floor((availableWidth - (cols - 1) * gap) / cols);
+    const size = Math.max(26, Math.min(38, maxTile));
+    boardEl.style.setProperty('--cell-size', size + 'px');
+  }
+
+  window.addEventListener('resize', updateCellSize);
+
+  function initGame() {
+    const { rows, cols, mines } = DIFFICULTIES[currentDiff];
+    clearInterval(timerInterval);
+    timerInterval = null;
+    seconds = 0;
+    flagsPlaced = 0;
+    cellsRevealed = 0;
+    gameOver = false;
+    firstClick = true;
+
+    timerEl.textContent = '000';
+    minesCountEl.textContent = formatNum(mines);
+    bannerEl.className = 'banner';
+    bannerEl.textContent = '';
+
+    grid = Array.from({ length: rows }, (_, r) =>
+      Array.from({ length: cols }, (_, c) => ({
+        r, c,
+        mine: false,
+        open: false,
+        flagged: false,
+        adjacent: 0,
+        el: null
+      }))
+    );
+
+    boardEl.style.gridTemplateColumns = `repeat(${cols}, var(--cell-size, 34px))`;
+    boardEl.innerHTML = '';
+
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++) {
+        const cellEl = document.createElement('div');
+        cellEl.className = 'cell closed';
+        cellEl.dataset.r = r;
+        cellEl.dataset.c = c;
+
+        let pressTimer = null;
+        let longPressed = false;
+        let touching = false;
+
+        cellEl.addEventListener('touchstart', (e) => {
+          touching = true;
+          longPressed = false;
+          pressTimer = setTimeout(() => {
+            longPressed = true;
+            toggleFlag(r, c);
+            if (navigator.vibrate) navigator.vibrate(25);
+          }, 360);
+        }, { passive: true });
+
+        cellEl.addEventListener('touchend', () => {
+          touching = false;
+          clearTimeout(pressTimer);
+        });
+
+        cellEl.addEventListener('touchcancel', () => {
+          touching = false;
+          clearTimeout(pressTimer);
+        });
+
+        cellEl.addEventListener('touchmove', () => {
+          clearTimeout(pressTimer);
+        }, { passive: true });
+
+        cellEl.addEventListener('click', (e) => {
+          if (longPressed) {
+            longPressed = false;
+            return;
+          }
+          if (touchMode === 'flag') {
+            toggleFlag(r, c);
+          } else {
+            handleCellClick(r, c);
+          }
+        });
+
+        cellEl.addEventListener('contextmenu', (e) => {
+          e.preventDefault();
+          if (touching) return;
+          toggleFlag(r, c);
+        });
+
+        grid[r][c].el = cellEl;
+        boardEl.appendChild(cellEl);
+      }
+    }
+
+    updateCellSize();
+  }
+
+  function startTimer() {
+    if (timerInterval) return;
+    timerInterval = setInterval(() => {
+      seconds++;
+      timerEl.textContent = formatNum(seconds);
+    }, 1000);
+  }
+
+  function placeMines(safeR, safeC) {
+    const { rows, cols, mines } = DIFFICULTIES[currentDiff];
+    let placed = 0;
+    while (placed < mines) {
+      const r = Math.floor(Math.random() * rows);
+      const c = Math.floor(Math.random() * cols);
+      if (Math.abs(r - safeR) <= 1 && Math.abs(c - safeC) <= 1) continue;
+      if (!grid[r][c].mine) {
+        grid[r][c].mine = true;
+        placed++;
+      }
+    }
+
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++) {
+        if (grid[r][c].mine) continue;
+        let count = 0;
+        forEachNeighbor(r, c, (nr, nc) => {
+          if (grid[nr][nc].mine) count++;
+        });
+        grid[r][c].adjacent = count;
+      }
+    }
+  }
+
+  function forEachNeighbor(r, c, fn) {
+    const { rows, cols } = DIFFICULTIES[currentDiff];
+    for (let dr = -1; dr <= 1; dr++) {
+      for (let dc = -1; dc <= 1; dc++) {
+        if (dr === 0 && dc === 0) continue;
+        const nr = r + dr;
+        const nc = c + dc;
+        if (nr >= 0 && nr < rows && nc >= 0 && nc < cols) {
+          fn(nr, nc);
+        }
+      }
+    }
+  }
+
+  function toggleFlag(r, c) {
+    if (gameOver) return;
+    const cell = grid[r][c];
+    if (cell.open) return;
+
+    const { mines } = DIFFICULTIES[currentDiff];
+    cell.flagged = !cell.flagged;
+    if (cell.flagged) {
+      flagsPlaced++;
+      cell.el.classList.add('flagged');
+      cell.el.innerHTML = SVG_FLAG;
+    } else {
+      flagsPlaced--;
+      cell.el.classList.remove('flagged');
+      cell.el.innerHTML = '';
+    }
+    minesCountEl.textContent = formatNum(mines - flagsPlaced);
+  }
+
+  function handleCellClick(r, c) {
+    if (gameOver) return;
+    const cell = grid[r][c];
+    if (cell.flagged) return;
+
+    if (cell.open && cell.adjacent > 0) {
+      let flaggedNeighbors = 0;
+      forEachNeighbor(r, c, (nr, nc) => {
+        if (grid[nr][nc].flagged) flaggedNeighbors++;
+      });
+      if (flaggedNeighbors === cell.adjacent) {
+        forEachNeighbor(r, c, (nr, nc) => {
+          if (!grid[nr][nc].open && !grid[nr][nc].flagged) {
+            revealCell(nr, nc);
+          }
+        });
+        checkWin();
+      }
+      return;
+    }
+
+    if (cell.open) return;
+
+    if (firstClick) {
+      firstClick = false;
+      placeMines(r, c);
+      startTimer();
+    }
+
+    revealCell(r, c);
+    checkWin();
+  }
+
+  // Без рекурсии: сначала считаем, затем обновляем экран одним проходом
+  function revealCell(r, c) {
+    if (gameOver) return;
+    const queue = [grid[r][c]];
+    const opened = [];
+    let hit = null;
+    while (queue.length) {
+      const cell = queue.pop();
+      if (cell.open || cell.flagged) continue;
+      cell.open = true;
+      if (cell.mine) { hit = cell; break; }
+      opened.push(cell);
+      cellsRevealed++;
+      if (cell.adjacent === 0) {
+        forEachNeighbor(cell.r, cell.c, (nr, nc) => queue.push(grid[nr][nc]));
+      }
+    }
+    // Анимация только для небольших открытий, иначе телефон подтормаживает
+    const animate = opened.length <= 12 ? ' pop' : '';
+    for (const cell of opened) {
+      cell.el.className = 'cell open' + animate + (cell.adjacent ? ' n' + cell.adjacent : '');
+      if (cell.adjacent) cell.el.textContent = cell.adjacent;
+    }
+    if (hit) {
+      hit.el.className = 'cell open mine-hit';
+      hit.el.innerHTML = SVG_MINE;
+      endGame(false);
+    }
+  }
+
+  function checkWin() {
+    if (gameOver) return;
+    const { rows, cols, mines } = DIFFICULTIES[currentDiff];
+    if (cellsRevealed === rows * cols - mines) {
+      endGame(true);
+    }
+  }
+
+  function endGame(won) {
+    gameOver = true;
+    clearInterval(timerInterval);
+    const { rows, cols } = DIFFICULTIES[currentDiff];
+
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++) {
+        const cell = grid[r][c];
+        if (cell.mine && !cell.open) {
+          if (won) {
+            if (!cell.flagged) {
+              cell.el.classList.add('flagged');
+              cell.el.innerHTML = SVG_FLAG;
+            }
+          } else if (!cell.flagged) {
+            cell.el.classList.remove('closed');
+            cell.el.classList.add('open', 'mine-reveal');
+            cell.el.innerHTML = SVG_MINE;
+          }
+        }
+      }
+    }
+
+    if (won) {
+      minesCountEl.textContent = '000';
+      save.coins += REWARDS[currentDiff];
+      persist();
+      bannerEl.textContent = `Победа за ${seconds} сек. +${REWARDS[currentDiff]} 🪙`;
+      bannerEl.className = 'banner show win';
+    } else {
+      bannerEl.textContent = 'Взрыв! Нажмите кнопку обновления, чтобы сыграть снова.';
+      bannerEl.className = 'banner show lose';
+    }
+  }
+
+  const THEMES = [
+    ['graphite', 'Графит', 0, '#383d45'],
+    ['sage', 'Шалфей', 30, '#434f48'],
+    ['sand', 'Песок', 50, '#cfc6b6'],
+    ['terracotta', 'Терракота', 70, '#523f3a'],
+    ['nord', 'Норд', 90, '#4c566a'],
+    ['midnight', 'Полночь', 120, '#7b7ff0'],
+    ['ocean', 'Океан', 150, '#2fa8bf'],
+    ['forest', 'Лес', 180, '#6f9e4c'],
+    ['sakura', 'Сакура', 220, '#b5486c'],
+    ['neon', 'Неон', 300, '#b026ff'],
+    ['gold', 'Золото', 450, '#a8821f']
+  ];
+  const REWARDS = { easy: 10, medium: 30, hard: 80 };
+  let save = { coins: 0, owned: ['graphite'], theme: 'graphite' };
+  try {
+    save = Object.assign(save, JSON.parse(localStorage.getItem('sapper-save')) || {});
+  } catch (e) {}
+
+  function persist() {
+    try { localStorage.setItem('sapper-save', JSON.stringify(save)); } catch (e) {}
+    document.getElementById('coins').textContent = save.coins;
+  }
+
+  function renderShop() {
+    const list = document.getElementById('shop-list');
+    list.innerHTML = '';
+    THEMES.forEach(([id, name, price, color]) => {
+      const owned = save.owned.includes(id);
+      const item = document.createElement('button');
+      item.className = 'shop-item' + (save.theme === id ? ' active' : '');
+      item.innerHTML = `<span class="swatch" style="background:${color}"></span>${name}<span class="state">${save.theme === id ? 'Выбрана' : owned ? 'Выбрать' : price + ' 🪙'}</span>`;
+      item.addEventListener('click', () => {
+        const msg = document.getElementById('shop-msg');
+        msg.textContent = '';
+        if (!save.owned.includes(id)) {
+          if (save.coins < price) {
+            msg.textContent = `Не хватает ${price - save.coins} монет`;
+            return;
+          }
+          save.coins -= price;
+          save.owned.push(id);
+        }
+        save.theme = id;
+        applyTheme();
+        persist();
+        renderShop();
+      });
+      list.appendChild(item);
+    });
+  }
+
+  function applyTheme() {
+    if (save.theme === 'graphite') document.documentElement.removeAttribute('data-theme');
+    else document.documentElement.setAttribute('data-theme', save.theme);
+  }
+
+  const shopEl = document.getElementById('shop');
+  document.getElementById('shop-btn').addEventListener('click', () => {
+    document.getElementById('shop-msg').textContent = '';
+    renderShop();
+    shopEl.classList.add('show');
+  });
+  document.getElementById('shop-close').addEventListener('click', () => shopEl.classList.remove('show'));
+  applyTheme();
+  persist();
+
+  document.querySelectorAll('.diff-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.diff-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      currentDiff = btn.dataset.diff;
+      initGame();
+    });
+  });
+
+  modeDigBtn.addEventListener('click', () => {
+    touchMode = 'dig';
+    modeDigBtn.classList.add('active');
+    modeFlagBtn.classList.remove('active');
+  });
+
+  modeFlagBtn.addEventListener('click', () => {
+    touchMode = 'flag';
+    modeFlagBtn.classList.add('active');
+    modeDigBtn.classList.remove('active');
+  });
+
+  resetBtn.addEventListener('click', initGame);
+
+  initGame();
+</script>
+</body>
+</html>
