@@ -281,18 +281,33 @@
   .stats small { color: var(--text-muted); font-size: 1rem; }
   #view { flex: 1; min-height: 0; margin: 0 8px; overflow: hidden; position: relative; touch-action: none; }
   #board { display: grid; position: absolute; left: 0; top: 0; transform-origin: 0 0; }
-  .cell { width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 17px; contain: strict; }
-  .cell.closed { background: var(--accent); color: var(--bg); }
+  .cell { width: 29px; height: 29px; margin: 1.5px; border-radius: 7px; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 16px; }
+  .cell.closed { background: var(--tile-closed); box-shadow: inset 0 1px 0 rgba(255,255,255,.12), 0 1px 2px var(--shadow); transition: transform .12s ease; }
+  .cell.closed.press { transform: scale(.86); }
   .cell.open { background: var(--tile-open); }
+  .cell.pop { animation: popOpen .28s cubic-bezier(.22,1,.36,1) backwards; }
   .cell.mine-reveal { color: var(--mine); }
   .cell.mine-hit { background: var(--mine); color: #fff; }
+  .cell.closed svg { color: var(--flag); animation: flagDrop .26s cubic-bezier(.34,1.56,.64,1); }
+  .cell.mine-reveal svg, .cell.mine-hit svg { animation: minePop .3s cubic-bezier(.34,1.56,.64,1) backwards; animation-delay: inherit; }
+  #view.shake { animation: shake .35s ease; }
+  #board.enter .cell { animation: popOpen .25s ease-out; }
+  .shop.show { animation: fade .2s ease; }
+  .shop.show .shop-box { animation: popOpen .28s cubic-bezier(.22,1,.36,1); }
+  .mode { transition: background-color .2s, transform .12s; }
+  button:active { transform: scale(.93); }
+  @keyframes popOpen { from { transform: scale(.55); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+  @keyframes flagDrop { from { transform: scale(.3) translateY(-6px); opacity: 0; } }
+  @keyframes minePop { from { transform: scale(.2); opacity: 0; } }
+  @keyframes shake { 25% { transform: translateX(-6px); } 50% { transform: translateX(6px); } 75% { transform: translateX(-4px); } }
+  @keyframes fade { from { opacity: 0; } }
   footer { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 10px 14px 18px; }
   .pill { display: flex; gap: 14px; padding: 6px; border: 2px solid var(--border); border-radius: 99px; }
   .mode { width: 58px; height: 58px; border-radius: 50%; display: flex; align-items: center; justify-content: center; }
   .mode svg { width: 32px; height: 32px; }
   .mode.active { background: var(--accent); color: var(--bg); }
-  .banner { display: none; align-items: center; gap: 12px; font-weight: 700; }
-  .banner.show { display: flex; }
+  .banner { display: flex; visibility: hidden; align-items: center; gap: 12px; font-weight: 700; }
+  .banner.show { visibility: visible; animation: popOpen .3s ease; }
   .banner button { background: var(--accent); color: var(--bg); border-radius: 10px; padding: 8px 12px; }
   .shop { position: fixed; inset: 0; z-index: 10; display: none; align-items: center; justify-content: center; padding: 16px; background: rgba(0,0,0,.6); }
   .shop.show { display: flex; }
@@ -441,9 +456,10 @@
     const p = local(e);
     pointers.set(e.pointerId, p);
     clearTimeout(pressTimer);
-    if (pointers.size > 1) { dragged = true; return; }
+    if (pointers.size > 1) { dragged = true; unpress(); return; }
     dragged = false; startX = p.x; startY = p.y;
     target = e.target.closest('.cell');
+    if (target) target.classList.add('press');
     if (target && e.pointerType !== 'mouse') {
       pressTimer = setTimeout(() => {
         toggleFlag(+target.dataset.r, +target.dataset.c);
@@ -458,7 +474,7 @@
     const p = local(e);
     if (pointers.size === 1) {
       if (!dragged && Math.hypot(p.x - startX, p.y - startY) < 8) return;
-      dragged = true; clearTimeout(pressTimer);
+      dragged = true; clearTimeout(pressTimer); unpress();
       x += p.x - old.x; y += p.y - old.y;
       pointers.set(e.pointerId, p);
       draw();
@@ -471,8 +487,10 @@
       if (before > 0) zoom(after / before, (p.x + other.x) / 2, (p.y + other.y) / 2);
     }
   });
+  function unpress() { board.querySelectorAll('.press').forEach(el => el.classList.remove('press')); }
   function release(e) {
     if (!pointers.delete(e.pointerId)) return;
+    unpress();
     clearTimeout(pressTimer);
     if (e.type === 'pointerup' && !dragged && target && !pointers.size) {
       const r = +target.dataset.r, c = +target.dataset.c;
@@ -500,6 +518,7 @@
     $('mines-count').textContent = mines;
     $('banner').classList.remove('show');
     board.innerHTML = '';
+    view.classList.remove('shake');
     board.style.gridTemplateColumns = `repeat(${cols}, ${SIZE}px)`;
     grid = Array.from({ length: rows }, (_, r) => Array.from({ length: cols }, (_, c) => {
       const el = document.createElement('div');
@@ -509,6 +528,8 @@
       return { r, c, el, mine: false, open: false, flagged: false, adjacent: 0 };
     }));
     fitBoard();
+    board.classList.add('enter');
+    setTimeout(() => board.classList.remove('enter'), 300);
   }
   function forEachNeighbor(r, c, fn) {
     for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) {
@@ -556,10 +577,11 @@
     if (gameOver) return;
     const queue = [grid[r][c]];
     while (queue.length) {
-      const cell = queue.pop();
+      const cell = queue.shift();
       if (cell.open || cell.flagged) continue;
       cell.open = true;
-      cell.el.className = 'cell open' + (cell.adjacent ? ' n' + cell.adjacent : '');
+      cell.el.className = 'cell open pop' + (cell.adjacent ? ' n' + cell.adjacent : '');
+      cell.el.style.animationDelay = Math.min(300, Math.max(Math.abs(cell.r - r), Math.abs(cell.c - c)) * 30) + 'ms';
       if (cell.mine) {
         cell.el.className = 'cell open mine-hit';
         cell.el.innerHTML = SVG_MINE;
@@ -582,6 +604,7 @@
     if (won) { save.coins += REWARDS[diff]; persist(); $('mines-count').textContent = 0; }
     $('result').textContent = won ? `Победа! +${REWARDS[diff]} 🪙` : 'Взрыв!';
     $('banner').classList.add('show');
+    if (!won) view.classList.add('shake');
     fitBoard();
   }
 
