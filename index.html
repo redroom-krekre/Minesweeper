@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>Сапёр</title>
 <style>
+  [data-theme="graphite"] { --accent: #6c8ebf; }
   :root {
     --bg: #1e2024;
     --surface: #282b30;
@@ -281,17 +282,23 @@
   .stats small { color: var(--text-muted); font-size: 1rem; }
   #view { flex: 1; min-height: 0; margin: 0 8px; overflow: hidden; position: relative; touch-action: none; }
   #board { display: grid; position: absolute; left: 0; top: 0; transform-origin: 0 0; }
-  .cell { width: 29px; height: 29px; margin: 1.5px; border-radius: 7px; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 16px; }
-  .cell.closed { background: var(--tile-closed); box-shadow: inset 0 1px 0 rgba(255,255,255,.12), 0 1px 2px var(--shadow); transition: transform .12s ease; }
-  .cell.closed.press { transform: scale(.86); }
-  .cell.open { background: var(--tile-open); }
+  .cell { width: 32px; height: 32px; position: relative; display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 17px; }
+  #board { background: var(--accent); border-radius: 4px; }
+  .cell.closed { color: var(--tile-open); }
+  .cell.closed.press { background-color: rgba(255,255,255,.25); }
+  .cell.open { color: var(--text); }
+  .cell.open::before { content: ""; position: absolute; z-index: -1; inset: var(--i, 0); border-radius: var(--rad, 0); background: var(--tile-open);
+    --line: linear-gradient(color-mix(in srgb, var(--accent) 45%, transparent) 0 0);
+    background-image: var(--line), var(--line), var(--line), var(--line);
+    background-repeat: no-repeat; background-size: 18px 1px, 18px 1px, 1px 18px, 1px 18px; background-position: top, bottom, left, right; }
+  #board { isolation: isolate; }
   .cell.pop { animation: popOpen .28s cubic-bezier(.22,1,.36,1) backwards; }
-  .cell.mine-reveal { color: var(--mine); }
-  .cell.mine-hit { background: var(--mine); color: #fff; }
-  .cell.closed svg { color: var(--flag); animation: flagDrop .26s cubic-bezier(.34,1.56,.64,1); }
+  .cell.mine-hit::before { background-color: var(--mine); }
+  .cell.mine-hit { color: var(--tile-open); }
+  .cell.closed svg { animation: flagDrop .26s cubic-bezier(.34,1.56,.64,1); }
   .cell.mine-reveal svg, .cell.mine-hit svg { animation: minePop .3s cubic-bezier(.34,1.56,.64,1) backwards; animation-delay: inherit; }
   #view.shake { animation: shake .35s ease; }
-  #board.enter .cell { animation: popOpen .25s ease-out; }
+  #board.enter { animation: popOpen .25s ease-out; }
   .shop.show { animation: fade .2s ease; }
   .shop.show .shop-box { animation: popOpen .28s cubic-bezier(.22,1,.36,1); }
   .mode { transition: background-color .2s, transform .12s; }
@@ -315,16 +322,15 @@
   .shop-note { font-size: .85rem; color: var(--text-muted); }
   .shop-item { display: flex; align-items: center; gap: 10px; flex-shrink: 0; text-align: left; font-weight: 700; background: var(--surface-2); border: 2px solid var(--border); border-radius: 12px; padding: 10px 12px; }
   .shop-item.active { border-color: var(--accent); }
-  .swatch { width: 24px; height: 24px; border-radius: 50%; border: 2px solid var(--text-muted); }
+  .swatch { background: var(--accent); width: 24px; height: 24px; border-radius: 50%; border: 2px solid var(--text-muted); }
   .shop-item .state { margin-left: auto; color: var(--text-muted); }
-  .n1{color:var(--n1)} .n2{color:var(--n2)} .n3{color:var(--n3)} .n4{color:var(--n4)} .n5{color:var(--n5)} .n6{color:var(--n6)} .n7{color:var(--n7)} .n8{color:var(--n8)}
 </style>
 </head>
 <body>
 <header>
-  <button class="icon" id="menu-btn" aria-label="Меню">←</button>
+  <button class="icon" id="menu-btn" aria-label="Меню"><svg width="30" height="30" viewBox="0 0 24 24" fill="currentColor"><path d="M20 11H8l5-5-1.5-1.5L4 12l7.500 7.500L13 18l-5-5h12z"/></svg></button>
   <div class="stats"><div><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M10 1h4v3l2 1 2-2 3 3-2 2 1 2h3v4h-3l-1 2 2 2-3 3-2-2-2 1v3h-4v-3l-2-1-2 2-3-3 2-2-1-2H1v-4h3l1-2-2-2 3-3 2 2 2-1zm0 9v4h4v-4z" fill-rule="evenodd"/></svg><span id="mines-count"></span></div><small id="timer">0с</small></div>
-  <button class="icon" id="shop-btn" aria-label="Темы">🎨</button>
+  <button class="icon" id="shop-btn" aria-label="Темы"><svg width="30" height="30" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 1 0 0 20c2 0 2-1.500 1.500-2.500-.5-1.500 0-2.500 1.500-2.500h3c2.500 0 4-2 4-4.500C22 6.500 17.500 2 12 2zM6.500 13a1.500 1.500 0 1 1 0-3 1.500 1.500 0 0 1 0 3zm3-4a1.500 1.500 0 1 1 0-3 1.500 1.500 0 0 1 0 3zm5 0a1.500 1.500 0 1 1 0-3 1.500 1.500 0 0 1 0 3zm3 4a1.500 1.500 0 1 1 0-3 1.500 1.500 0 0 1 0 3z"/></svg></button>
 </header>
 <main id="view"><div id="board"></div></main>
 <footer>
@@ -341,14 +347,14 @@
   <button class="shop-item" id="menu-close">Назад к игре</button>
 </div></div>
 <div class="shop" id="shop"><div class="shop-box">
-  <div class="shop-note">Монет: <b id="coins">0</b> 🪙. Новичок +10, Любитель +30, Профи +80</div>
+  <div class="shop-note">Монет: <b id="coins">0</b> монет. Новичок +10, Любитель +30, Профи +80</div>
   <div class="shop-note" id="shop-msg"></div>
   <div id="shop-list" style="display:contents"></div>
   <button class="shop-item" id="shop-close">Закрыть</button>
 </div></div>
 <script>
   const SVG_FLAG = `<svg width="62%" height="62%" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>`;
-  const SVG_MINE = `<svg width="64%" height="64%" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><path d="M12 2v3M12 19v3M4.93 4.93l2.12 2.12M16.95 16.95l2.12 2.12M2 12h3M19 12h3M4.93 19.07l2.12-2.12M16.95 7.05l2.12-2.12"/></svg>`;
+  const SVG_MINE = '<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M10 1h4v3l2 1 2-2 3 3-2 2 1 2h3v4h-3l-1 2 2 2-3 3-2-2-2 1v3h-4v-3l-2-1-2 2-3-3 2-2-1-2H1v-4h3l1-2-2-2 3-3 2 2 2-1z"/></svg>';
   const THEMES = [
     ['graphite', 'Графит', 0, '#383d45'],
     ['sage', 'Шалфей', 30, '#434f48'],
@@ -380,7 +386,7 @@
       const owned = save.owned.includes(id);
       const item = document.createElement('button');
       item.className = 'shop-item' + (save.theme === id ? ' active' : '');
-      item.innerHTML = `<span class="swatch" style="background:${color}"></span>${name}<span class="state">${save.theme === id ? 'Выбрана' : owned ? 'Выбрать' : price + ' 🪙'}</span>`;
+      item.innerHTML = `<span class="swatch" data-theme="${id}"></span>${name}<span class="state">${save.theme === id ? 'Выбрана' : owned ? 'Выбрать' : price + ' монет'}</span>`;
       item.addEventListener('click', () => {
         const msg = document.getElementById('shop-msg');
         msg.textContent = '';
@@ -573,6 +579,20 @@
     }
     if (!gameOver && revealed === DIFF[diff].rows * DIFF[diff].cols - DIFF[diff].mines) endGame(true);
   }
+  function shape() {
+    const open = (r, c) => !!(grid[r] && grid[r][c] && grid[r][c].open);
+    const corners = [[-1,-1,'0 0'], [-1,1,'100% 0'], [1,1,'100% 100%'], [1,-1,'0 100%']];
+    for (const { r, c, el, open: isOpen } of grid.flat()) {
+      if (isOpen) {
+        el.style.setProperty('--rad', corners.map(([y, x]) => open(r + y, c) || open(r, c + x) ? '0' : '8px').join(' '));
+        // небольшой нахлёст на соседние открытые клетки убирает щели при масштабе
+        el.style.setProperty('--i', [open(r-1,c), open(r,c+1), open(r+1,c), open(r,c-1)].map(v => v ? '-.6px' : '0').join(' '));
+      } else {
+        el.style.background = corners.filter(([y, x]) => open(r + y, c) && open(r, c + x)).map(([y, x]) =>
+          `radial-gradient(circle at ${x < 0 ? '100%' : '0'} ${y < 0 ? '100%' : '0'}, transparent 8px, var(--tile-open) 8.5px) ${x < 0 ? '0' : '100%'} ${y < 0 ? '0' : '100%'} / 8px 8px no-repeat`).join(', ');
+      }
+    }
+  }
   function revealCell(r, c) {
     if (gameOver) return;
     const queue = [grid[r][c]];
@@ -580,18 +600,20 @@
       const cell = queue.shift();
       if (cell.open || cell.flagged) continue;
       cell.open = true;
+      cell.el.style.background = '';
       cell.el.className = 'cell open pop' + (cell.adjacent ? ' n' + cell.adjacent : '');
       cell.el.style.animationDelay = Math.min(300, Math.max(Math.abs(cell.r - r), Math.abs(cell.c - c)) * 30) + 'ms';
       if (cell.mine) {
         cell.el.className = 'cell open mine-hit';
         cell.el.innerHTML = SVG_MINE;
         endGame(false);
-        return;
+        break;
       }
       revealed++;
       if (cell.adjacent) cell.el.textContent = cell.adjacent;
       else forEachNeighbor(cell.r, cell.c, (nr, nc) => queue.push(grid[nr][nc]));
     }
+    shape();
   }
   function endGame(won) {
     gameOver = true;
@@ -599,10 +621,11 @@
     for (const cell of grid.flat()) {
       if (!cell.mine || cell.open || cell.flagged) continue;
       if (won) setFlag(cell, true);
-      else { cell.el.className = 'cell open mine-reveal'; cell.el.innerHTML = SVG_MINE; }
+      else { cell.open = true; cell.el.style.background = ''; cell.el.className = 'cell open mine-reveal'; cell.el.innerHTML = SVG_MINE; }
     }
+    shape();
     if (won) { save.coins += REWARDS[diff]; persist(); $('mines-count').textContent = 0; }
-    $('result').textContent = won ? `Победа! +${REWARDS[diff]} 🪙` : 'Взрыв!';
+    $('result').textContent = won ? `Победа! +${REWARDS[diff]} монет` : 'Взрыв!';
     $('banner').classList.add('show');
     if (!won) view.classList.add('shake');
     fitBoard();
